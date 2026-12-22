@@ -1,0 +1,9 @@
+import fs from 'fs'; import os from 'os'; import path from 'path'; import { spawnSync } from 'child_process'; import { fileURLToPath } from 'url';
+const src = path.dirname(fileURLToPath(import.meta.url)), t = fs.mkdtempSync(path.join(os.tmpdir(), 'p2i-')); fs.cpSync(src, t, { recursive: true, filter: f => !/[\\/]\.(git|build)([\\/]|$)/.test(f.slice(src.length)) });
+let bad = 0; const run = (...a) => spawnSync(process.execPath, [path.join(t, 'setup.mjs'), ...a], { encoding: 'utf8' }), is = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); bad += !ok; };
+const page = (n, s) => { const f = path.join(t, n); fs.writeFileSync(f, s); return f; }, read = f => fs.readFileSync(path.join(t, f), 'utf8');
+let r = run('Tom & Co', 'com.tom.co', page('a.html', '<p>Hi <a href="https://example.com">link</a></p>'), path.join(t, 'Resources/AppIcon.png'));
+is(r.status === 0, 'a good page is accepted, links are fine ' + r.stderr); is(read('Info.plist').includes('<string>Tom &amp; Co</string>'), 'name'); is(read('xtool.yml').includes('bundleID: com.tom.co'), 'ID'); is(read('Sources/App/www/index.html').startsWith('<p>Hi'), 'page');
+r = run('Again $& $1', 'com.tom.two', path.join(t, 'a.html')); is(r.status === 0 && read('Info.plist').includes('Again $&amp; $1'), 'can run twice, odd names stay as typed');
+for (const [w, s] of [['script', '<script src="https://cdn.example.com/x.js"></script>'], ['font', '<style>a{src:url(https://fonts.example.com/a)}</style>'], ['style', '<link rel="stylesheet" href="//x.example.com/a.css">'], ['fetch', '<script>fetch("https://api.example.com/x")</script>']]) { r = run('X', 'com.x.y', page('b.html', s)); is(r.status === 1 && /example\.com/.test(r.stderr), 'refuses a page with an outside ' + w); }
+r = run('X', 'nonsense', path.join(t, 'a.html')); is(r.status === 1, 'refuses a bad ID'); fs.rmSync(t, { recursive: true, force: true }); console.log(bad ? bad + ' FAILED' : 'ALL PASSED'); process.exit(bad ? 1 : 0);

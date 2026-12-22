@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>My App</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;text-align:center;font:20px ui-rounded,system-ui}button{font:inherit;font-weight:600;min-height:52px;padding:0 28px;border:0;border-radius:26px;background:#1B6B5A;color:#fff}</style></head>
+<body><h1>It works</h1><button id="b"></button><p>Replace the files in Sources/App/www with your own page.</p>
+<script>let n=+(localStorage.getItem('n')||0);const b=document.getElementById('b'),show=()=>b.textContent=`Tapped ${n} times`;b.onclick=()=>{n++;localStorage.setItem('n',n);navigator.vibrate?.(10);show()};show()</script></body></html>

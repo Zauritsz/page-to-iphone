@@ -1,0 +1,5 @@
+.build/
+xtool/
+.bsp/
+out/
+.DS_Store
