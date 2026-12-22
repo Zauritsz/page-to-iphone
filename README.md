@@ -13,3 +13,7 @@ The `.ipa` from GitHub is not signed, so an iPhone won't install it as it is. Ap
 Test the setup script: `node test.mjs`
 
 In a private repository, Mac builds use up GitHub's free minutes much faster than normal ones.
+
+## License
+
+[MIT](LICENSE): free to use, change and share.
