@@ -14,7 +14,7 @@ jobs:
           curl -fsSL https://github.com/xtool-org/xtool/releases/download/1.26.0/xtool.app.zip -o "$RUNNER_TEMP/x.zip"
           echo "19f1a14f029c3df798c9b203779c67cfb87eafe6191ad89fa8d8f2155da28329  $RUNNER_TEMP/x.zip" | shasum -a 256 -c
           ditto -xk "$RUNNER_TEMP/x.zip" "$RUNNER_TEMP/x"
-          X=$(find "$RUNNER_TEMP/x" -path '*MacOS*' -type f -perm +111 | head -1); mkdir out
+          X="$RUNNER_TEMP/x/xtool.app/Contents/Resources/bin/xtool"; mkdir out   # the one in MacOS opens a window and waits
           "$X" dev build --configuration release --ipa && cp xtool/*.ipa out/
           "$X" dev build --triple arm64-apple-ios-simulator
       - name: Start it on a simulated iPhone
